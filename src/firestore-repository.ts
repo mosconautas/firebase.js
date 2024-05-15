@@ -83,8 +83,8 @@ export class FirestoreRepository<T extends { id: string }, S extends object>
         };
     }
 
-    public async create(entity: T): Promise<{ created: boolean; entity: T }> {
-        const schema = await this._mapper.toJSON(entity);
+    public async create(entity: T, context?: object): Promise<{ created: boolean; entity: T }> {
+        const schema = await this._mapper.toJSON(entity, context);
 
         if (this._unitOfWork?.isInitialized) {
             this._unitOfWork.transaction.create(this._collection.doc(entity.id.toString()), schema);
@@ -101,8 +101,8 @@ export class FirestoreRepository<T extends { id: string }, S extends object>
             }));
     }
 
-    public async update(entity: T): Promise<{ updated: boolean; entity: T }> {
-        const schema = await this._mapper.toJSON(entity);
+    public async update(entity: T, context?: object): Promise<{ updated: boolean; entity: T }> {
+        const schema = await this._mapper.toJSON(entity, context);
 
         if (this._unitOfWork?.isInitialized) {
             this._unitOfWork.transaction.update(this._collection.doc(entity.id.toString()), schema);
