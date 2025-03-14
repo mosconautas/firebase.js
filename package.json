@@ -1,15 +1,15 @@
 {
-    "name": "@mosconautas/firestore",
+    "name": "@mosconautas/firebase",
     "version": "0.0.1-alpha.0",
     "main": "src/index.ts",
     "types": "src/index.ts",
     "keywords": [],
     "author": "DouglasSerena",
-    "description": "This is a firestore plugin of mosconautas",
+    "description": "This is a firebase plugin of mosconautas",
     "license": "GPL-3.0",
     "repository": {
         "type": "git",
-        "url": "git@github.com:mosconautas/firestore.js.git"
+        "url": "git@github.com:mosconautas/firebase.js.git"
     },
     "scripts": {
         "build": "tsc -p tsconfig.build.json",
@@ -29,11 +29,15 @@
         "typescript": "^5.1.6"
     },
     "dependencies": {
-        "@google-cloud/firestore": "^7.5.0",
+        "@mosconautas/auth": "^0.0.1-alpha.1",
         "@mosconautas/coercion": "^0.0.1-alpha.2",
         "@mosconautas/data": "^0.0.1-alpha.3",
-        "@mosconautas/database": "^0.0.1-alpha.3",
+        "@mosconautas/database": "^0.0.1-alpha.4",
+        "@mosconautas/either": "^0.0.1-alpha.2",
+        "@mosconautas/error": "^0.0.1-alpha.1",
+        "@mosconautas/push": "^0.0.1-alpha.0",
         "@mosconautas/test": "^0.0.1-alpha.1",
-        "@mosconautas/types": "^0.0.1-alpha.1"
+        "@mosconautas/types": "^0.0.1-alpha.3",
+        "firebase-admin": "^13.2.0"
     }
 }
