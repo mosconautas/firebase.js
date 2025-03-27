@@ -13,9 +13,10 @@ export class FirebaseToken implements IToken<Auth | null> {
                 id: decoded.uid,
                 name: decoded.name,
                 email: decoded.email,
-                phoneNumber: decoded.phone_number,
                 picture: decoded.picture,
+                phoneNumber: decoded.phone_number,
                 permissions: decoded.permissions,
+                claims: decoded.claims,
                 roles: decoded.roles,
             });
         });
@@ -30,8 +31,9 @@ export class FirebaseToken implements IToken<Auth | null> {
     public async encode(auth: Auth): Promise<{ accessToken: string; refreshToken: string }> {
         const token = await this._client.createCustomToken(auth.id, {
             name: auth.name,
-            roles: auth.roles,
-            permissions: auth.permissions,
+            roles: Array.from(auth.roles),
+            claims: auth.claims,
+            permissions: Array.from(auth.permissions),
         });
 
         return {
