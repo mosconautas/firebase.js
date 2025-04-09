@@ -16,6 +16,8 @@ export class FirebaseAuthMapper extends MapperBase<Auth, UserRecord> {
             phoneNumber: schema.phoneNumber,
             picture: schema.photoURL,
             roles: schema.customClaims?.roles,
+            permissions: schema.customClaims?.permissions,
+            claims: schema.customClaims
         });
     }
 

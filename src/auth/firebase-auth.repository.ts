@@ -106,7 +106,7 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
     }
 
     public async insert(entity: Auth, context?: object): Promise<{ inserted: boolean; entity: Auth }> {
-        const user = await this._client.createUser({
+        await this._client.createUser({
             uid: entity.id,
             email: entity.email ?? undefined,
             password: entity.password ?? undefined,
@@ -115,19 +115,16 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
             photoURL: entity.picture?.toString(),
         });
 
-        await this._client.setCustomUserClaims(user.uid, {
-            roles: Array.from(entity.roles),
-            permissions: Array.from(entity.permissions),
-        });
+        await this._setClaims(entity);
 
         return {
             inserted: true,
-            entity: await this._toEntity(user),
+            entity: entity,
         };
     }
 
     public async update(entity: Auth, context?: object): Promise<{ updated: boolean; entity: Auth }> {
-        const user = await this._client.updateUser(entity.id, {
+        await this._client.updateUser(entity.id, {
             email: entity.email ?? undefined,
             password: entity.password ?? undefined,
             displayName: entity.name ?? undefined,
@@ -135,14 +132,11 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
             photoURL: entity.picture?.toString(),
         });
 
-        await this._client.setCustomUserClaims(user.uid, {
-            roles: Array.from(entity.roles),
-            permissions: Array.from(entity.permissions),
-        });
+        await this._setClaims(entity);
 
         return {
             updated: true,
-            entity: await this._toEntity(user),
+            entity: entity,
         };
     }
 
@@ -173,6 +167,7 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
             permissions: entity.permissions ?? auth.permissions,
             phoneNumber: entity.phoneNumber ?? auth.phoneNumber,
             roles: entity.roles ?? auth.roles,
+            claims: entity.claims ?? auth.claims,
         });
 
         return await this.update(update).then(({ entity }) => {
@@ -209,6 +204,14 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
 
         return await this._client.deleteUser(ids.toString()).then(() => {
             return true;
+        });
+    }
+
+    protected async _setClaims(entity: Auth) {
+        await this._client.setCustomUserClaims(entity.id, {
+            ...entity.claims,
+            roles: Array.from(entity.roles),
+            permissions: Array.from(entity.permissions),
         });
     }
 }

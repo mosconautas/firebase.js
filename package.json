@@ -29,10 +29,10 @@
         "typescript": "^5.1.6"
     },
     "dependencies": {
-        "@mosconautas/auth": "^0.0.1-alpha.2",
+        "@mosconautas/auth": "^0.0.1-alpha.3",
         "@mosconautas/coercion": "^0.0.1-alpha.2",
         "@mosconautas/data": "^0.0.1-alpha.3",
-        "@mosconautas/database": "^0.0.1-alpha.4",
+        "@mosconautas/database": "^0.0.1-alpha.5",
         "@mosconautas/either": "^0.0.1-alpha.2",
         "@mosconautas/error": "^0.0.1-alpha.1",
         "@mosconautas/push": "^0.0.1-alpha.0",
