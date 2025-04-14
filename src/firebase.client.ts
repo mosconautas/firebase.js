@@ -1,6 +1,7 @@
 import { App, AppOptions, cert, Credential, initializeApp, ServiceAccount } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getMessaging } from "firebase-admin/messaging";
+import { getStorage } from "firebase-admin/storage";
 import { Agent } from "node:http";
 
 export class FirebaseClient {
@@ -30,6 +31,10 @@ export class FirebaseClient {
 
     public get messaging() {
         return getMessaging(this.app);
+    }
+
+    public get storage() {
+        return getStorage(this.app);
     }
 
     constructor(name: string | null) {
