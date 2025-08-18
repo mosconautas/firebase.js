@@ -29,17 +29,17 @@
         "typescript": "^5.1.6"
     },
     "dependencies": {
-        "@mosconautas/auth": "^0.0.1-alpha.3",
+        "@mosconautas/auth": "^0.0.1-alpha.4",
         "@mosconautas/coercion": "^0.0.1-alpha.2",
-        "@mosconautas/data": "^0.0.1-alpha.3",
-        "@mosconautas/database": "^0.0.1-alpha.5",
+        "@mosconautas/data": "^0.0.1-alpha.4",
+        "@mosconautas/database": "^0.0.1-alpha.7",
         "@mosconautas/either": "^0.0.1-alpha.2",
         "@mosconautas/error": "^0.0.1-alpha.1",
         "@mosconautas/push": "^0.0.1-alpha.0",
         "@mosconautas/storage": "^0.0.1-alpha.0",
         "@mosconautas/test": "^0.0.1-alpha.1",
         "@mosconautas/time": "^0.0.1-alpha.2",
-        "@mosconautas/types": "^0.0.1-alpha.3",
+        "@mosconautas/types": "^0.0.1-alpha.4",
         "firebase-admin": "^13.2.0"
     }
 }

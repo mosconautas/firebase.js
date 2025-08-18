@@ -1,13 +1,13 @@
 import { Auth } from "@mosconautas/auth";
 import { PrimitiveCoerce } from "@mosconautas/coercion";
 import { IMapper, IMapperWrapper } from "@mosconautas/data";
-import { Filter, FilterMany, FilterPage, IRepository, Page, RepositoryBase, Where } from "@mosconautas/database";
+import { Filter, FilterMany, FilterPage, IRepository, Page, Predicate, RepositoryBase } from "@mosconautas/database";
 import { either } from "@mosconautas/either";
 import { Auth as Client, UserIdentifier, UserRecord } from "firebase-admin/auth";
 
 export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> implements IRepository<Auth> {
     constructor(
-        protected readonly _mapper: IMapper<Auth, UserRecord> & IMapperWrapper<Auth, UserRecord>,
+        _mapper: IMapper<Auth, UserRecord> & IMapperWrapper<Auth, UserRecord>,
         protected readonly _client: Client
     ) {
         super(_mapper);
@@ -49,7 +49,7 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
             .then(({ users }) => Promise.all(users.map((user) => this._toEntity(user))));
     }
 
-    public async findOne(filter: Filter<Auth> & { where: Where<Auth> }): Promise<Auth | null> {
+    public async findOne(filter: Filter<Auth> & { where: Predicate<Auth> }): Promise<Auth | null> {
         for (const where of filter.where) {
             const field = where[0];
 
@@ -105,52 +105,72 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
         };
     }
 
-    public async insert(entity: Auth, context?: object): Promise<{ inserted: boolean; entity: Auth }> {
+    public async insert(entity: Auth, context?: any): Promise<{ inserted: boolean; entity: Auth }>;
+    public async insert(entities: Auth[], context?: any): Promise<{ inserted: boolean; entity: Auth }[]>;
+    public async insert(entityOrList: Auth | Auth[], context?: object): Promise<{ inserted: boolean; entity: Auth } | { inserted: boolean; entity: Auth }[]> {
+        if (Array.isArray(entityOrList)) {
+            return await Promise.all(entityOrList.map((entity) => this.insert(entity, context)));
+        }
+
         await this._client.createUser({
-            uid: entity.id,
-            email: entity.email ?? undefined,
-            password: entity.password ?? undefined,
-            displayName: entity.name ?? undefined,
-            phoneNumber: entity.phoneNumber ?? undefined,
-            photoURL: entity.picture?.toString(),
+            uid: entityOrList.id,
+            email: entityOrList.email ?? undefined,
+            password: entityOrList.password ?? undefined,
+            displayName: entityOrList.name ?? undefined,
+            phoneNumber: entityOrList.phoneNumber ?? undefined,
+            photoURL: entityOrList.picture?.toString(),
         });
 
-        await this._setClaims(entity);
+        await this._setClaims(entityOrList);
 
         return {
             inserted: true,
-            entity: entity,
+            entity: entityOrList,
         };
     }
 
-    public async update(entity: Auth, context?: object): Promise<{ updated: boolean; entity: Auth }> {
-        await this._client.updateUser(entity.id, {
-            email: entity.email ?? undefined,
-            password: entity.password ?? undefined,
-            displayName: entity.name ?? undefined,
-            phoneNumber: entity.phoneNumber ?? undefined,
-            photoURL: entity.picture?.toString(),
+
+    public async update(entity: Auth, context?: any): Promise<{ updated: boolean; entity: Auth }>;
+    public async update(entities: Auth[], context?: any): Promise<{ updated: boolean; entity: Auth }[]>;
+    public async update(entityOrList: Auth | Auth[], context?: object): Promise<{ updated: boolean; entity: Auth } | { updated: boolean; entity: Auth }[]> {
+        if (Array.isArray(entityOrList)) {
+            return await Promise.all(entityOrList.map((entity) => this.update(entity, context)));
+        }
+
+        await this._client.updateUser(entityOrList.id, {
+            email: entityOrList.email ?? undefined,
+            password: entityOrList.password ?? undefined,
+            displayName: entityOrList.name ?? undefined,
+            phoneNumber: entityOrList.phoneNumber ?? undefined,
+            photoURL: entityOrList.picture?.toString(),
         });
 
-        await this._setClaims(entity);
+        await this._setClaims(entityOrList);
 
         return {
             updated: true,
-            entity: entity,
+            entity: entityOrList,
         };
     }
 
-    public async save(entity: Auth, context?: any): Promise<{ saved: boolean; entity: Auth }> {
+
+    public async save(entity: Auth, context?: any): Promise<{ saved: boolean; entity: Auth }>;
+    public async save(entities: Auth[], context?: any): Promise<{ saved: boolean; entity: Auth }[]>;
+    public async save(entityOrList: Auth | Auth[], context?: any): Promise<{ saved: boolean; entity: Auth } | { saved: boolean; entity: Auth }[]> {
+        if (Array.isArray(entityOrList)) {
+            return await Promise.all(entityOrList.map((entity) => this.save(entity, context)));
+        }
+
         const auth = await this.findOne({
             where: [
-                ["id", "==", entity.id],
-                ["email", "==", entity.email],
-                ["phoneNumber", "==", entity.phoneNumber],
+                ["id", "==", entityOrList.id],
+                ["email", "==", entityOrList.email],
+                ["phoneNumber", "==", entityOrList.phoneNumber],
             ],
         });
 
         if (auth === null) {
-            return await this.insert(entity).then(({ entity }) => {
+            return await this.insert(entityOrList).then(({ entity }) => {
                 return {
                     saved: true,
                     entity: entity,
@@ -160,14 +180,14 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
 
         const update = new Auth({
             id: auth.id,
-            name: entity.name ?? auth.name,
-            email: entity.email ?? auth.email,
-            picture: entity.picture ?? auth.picture,
-            password: entity.password ?? auth.password,
-            permissions: entity.permissions ?? auth.permissions,
-            phoneNumber: entity.phoneNumber ?? auth.phoneNumber,
-            roles: entity.roles ?? auth.roles,
-            claims: entity.claims ?? auth.claims,
+            name: entityOrList.name ?? auth.name,
+            email: entityOrList.email ?? auth.email,
+            picture: entityOrList.picture ?? auth.picture,
+            password: entityOrList.password ?? auth.password,
+            permissions: entityOrList.permissions ?? auth.permissions,
+            phoneNumber: entityOrList.phoneNumber ?? auth.phoneNumber,
+            roles: entityOrList.roles ?? auth.roles,
+            claims: entityOrList.claims ?? auth.claims,
         });
 
         return await this.update(update).then(({ entity }) => {
@@ -178,10 +198,16 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
         });
     }
 
-    public async delete(entity: Auth): Promise<{ deleted: boolean; entity: Auth }> {
-        return await this.deleteById(entity.id).then((deleted) => {
+    public async delete(entity: Auth, context?: any): Promise<{ deleted: boolean; entity: Auth }>;
+    public async delete(entities: Auth[], context?: any): Promise<{ deleted: boolean; entity: Auth }[]>;
+    public async delete(entityOrList: Auth | Auth[], context?: any): Promise<{ deleted: boolean; entity: Auth } | { deleted: boolean; entity: Auth }[]> {
+        if (Array.isArray(entityOrList)) {
+            return await Promise.all(entityOrList.map((entity) => this.delete(entity, context)));
+        }
+
+        return await this.deleteById(entityOrList.id).then((deleted) => {
             return {
-                entity: entity,
+                entity: entityOrList,
                 deleted: deleted,
             };
         });
