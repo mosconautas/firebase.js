@@ -107,7 +107,10 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
 
     public async insert(entity: Auth, context?: any): Promise<{ inserted: boolean; entity: Auth }>;
     public async insert(entities: Auth[], context?: any): Promise<{ inserted: boolean; entity: Auth }[]>;
-    public async insert(entityOrList: Auth | Auth[], context?: object): Promise<{ inserted: boolean; entity: Auth } | { inserted: boolean; entity: Auth }[]> {
+    public async insert(
+        entityOrList: Auth | Auth[],
+        context?: object
+    ): Promise<{ inserted: boolean; entity: Auth } | { inserted: boolean; entity: Auth }[]> {
         if (Array.isArray(entityOrList)) {
             return await Promise.all(entityOrList.map((entity) => this.insert(entity, context)));
         }
@@ -129,10 +132,12 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
         };
     }
 
-
     public async update(entity: Auth, context?: any): Promise<{ updated: boolean; entity: Auth }>;
     public async update(entities: Auth[], context?: any): Promise<{ updated: boolean; entity: Auth }[]>;
-    public async update(entityOrList: Auth | Auth[], context?: object): Promise<{ updated: boolean; entity: Auth } | { updated: boolean; entity: Auth }[]> {
+    public async update(
+        entityOrList: Auth | Auth[],
+        context?: object
+    ): Promise<{ updated: boolean; entity: Auth } | { updated: boolean; entity: Auth }[]> {
         if (Array.isArray(entityOrList)) {
             return await Promise.all(entityOrList.map((entity) => this.update(entity, context)));
         }
@@ -153,10 +158,12 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
         };
     }
 
-
     public async save(entity: Auth, context?: any): Promise<{ saved: boolean; entity: Auth }>;
     public async save(entities: Auth[], context?: any): Promise<{ saved: boolean; entity: Auth }[]>;
-    public async save(entityOrList: Auth | Auth[], context?: any): Promise<{ saved: boolean; entity: Auth } | { saved: boolean; entity: Auth }[]> {
+    public async save(
+        entityOrList: Auth | Auth[],
+        context?: any
+    ): Promise<{ saved: boolean; entity: Auth } | { saved: boolean; entity: Auth }[]> {
         if (Array.isArray(entityOrList)) {
             return await Promise.all(entityOrList.map((entity) => this.save(entity, context)));
         }
@@ -198,19 +205,20 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
         });
     }
 
-    public async delete(entity: Auth, context?: any): Promise<{ deleted: boolean; entity: Auth }>;
-    public async delete(entities: Auth[], context?: any): Promise<{ deleted: boolean; entity: Auth }[]>;
-    public async delete(entityOrList: Auth | Auth[], context?: any): Promise<{ deleted: boolean; entity: Auth } | { deleted: boolean; entity: Auth }[]> {
-        if (Array.isArray(entityOrList)) {
-            return await Promise.all(entityOrList.map((entity) => this.delete(entity, context)));
+    public async delete(predicate: Predicate<Auth>): Promise<{ total: number }> {
+        const users = await this.find({ where: predicate });
+
+        if (users.length === 0) {
+            return { total: 0 };
         }
 
-        return await this.deleteById(entityOrList.id).then((deleted) => {
-            return {
-                entity: entityOrList,
-                deleted: deleted,
-            };
-        });
+        const { errors } = await this._client.deleteUsers(users.map((user) => user.id));
+
+        if (errors.length > 0) {
+            throw new Error("Failed to delete some users");
+        }
+
+        return { total: users.length };
     }
 
     public async deleteById(id: string | number): Promise<boolean>;
