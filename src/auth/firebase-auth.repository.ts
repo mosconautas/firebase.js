@@ -105,6 +105,12 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
         };
     }
 
+    public async count(filter?: Filter<Auth<object>> | undefined): Promise<number> {
+        throw new Error(
+            "Method not implemented. The Firebase Admin SDK does not provide a direct way to count users. You may need to iterate through all users, which can be very expensive for a large number of users.",
+        );
+    }
+
     public async insert(entity: Auth, context?: any): Promise<{ inserted: boolean; entity: Auth }>;
     public async insert(entities: Auth[], context?: any): Promise<{ inserted: boolean; entity: Auth }[]>;
     public async insert(
