@@ -1,4 +1,5 @@
 import { Auth, IToken } from "@mosconautas/auth";
+import { Id } from "@mosconautas/crypto";
 import { either } from "@mosconautas/either";
 import { Auth as Client } from "firebase-admin/auth";
 
@@ -10,7 +11,7 @@ export class FirebaseToken implements IToken<Auth | null> {
             const decoded = await this._client.verifyIdToken(token);
 
             return new Auth({
-                id: decoded.uid,
+                id: new Id(decoded.uid),
                 name: decoded.name,
                 email: decoded.email,
                 picture: decoded.picture,
@@ -29,7 +30,7 @@ export class FirebaseToken implements IToken<Auth | null> {
     }
 
     public async encode(auth: Auth): Promise<{ accessToken: string; refreshToken: string }> {
-        const token = await this._client.createCustomToken(auth.id, {
+        const token = await this._client.createCustomToken(auth.id.toString(), {
             name: auth.name,
             roles: Array.from(auth.roles),
             claims: auth.claims,
