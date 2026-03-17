@@ -98,19 +98,22 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
     public async paginate(filter?: FilterPage<Auth> | undefined): Promise<Page<Auth>> {
         const list = await this._client.listUsers(filter?.pageSize, filter?.pageToken);
 
-        return {
+        return new Page({
             data: await Promise.all(list.users.map((user) => this._toEntity(user))),
-            total: -1,
+            pageSize: -1,
             pageToken: list.pageToken,
-        };
+        });
     }
 
-    public async insert(entity: Auth, context?: any): Promise<{ inserted: boolean; entity: Auth }>;
-    public async insert(entities: Auth[], context?: any): Promise<{ inserted: boolean; entity: Auth }[]>;
-    public async insert(
-        entityOrList: Auth | Auth[],
-        context?: object,
-    ): Promise<{ inserted: boolean; entity: Auth } | { inserted: boolean; entity: Auth }[]> {
+    public async count(filter?: Filter<Auth<object>> | undefined): Promise<number> {
+        throw new Error(
+            "Method not implemented. The Firebase Admin SDK does not provide a direct way to count users. You may need to iterate through all users, which can be very expensive for a large number of users.",
+        );
+    }
+
+    public async insert(entity: Auth, context?: any): Promise<Auth>;
+    public async insert(entities: Auth[], context?: any): Promise<Auth[]>;
+    public async insert(entityOrList: Auth | Auth[], context?: object): Promise<Auth | Auth[]> {
         if (Array.isArray(entityOrList)) {
             return await Promise.all(entityOrList.map((entity) => this.insert(entity, context)));
         }
@@ -126,18 +129,12 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
 
         await this._setClaims(entityOrList);
 
-        return {
-            inserted: true,
-            entity: entityOrList,
-        };
+        return entityOrList;
     }
 
-    public async update(entity: Auth, context?: any): Promise<{ updated: boolean; entity: Auth }>;
-    public async update(entities: Auth[], context?: any): Promise<{ updated: boolean; entity: Auth }[]>;
-    public async update(
-        entityOrList: Auth | Auth[],
-        context?: object,
-    ): Promise<{ updated: boolean; entity: Auth } | { updated: boolean; entity: Auth }[]> {
+    public async update(entity: Auth, context?: any): Promise<Auth>;
+    public async update(entities: Auth[], context?: any): Promise<Auth[]>;
+    public async update(entityOrList: Auth | Auth[], context?: object): Promise<Auth | Auth[]> {
         if (Array.isArray(entityOrList)) {
             return await Promise.all(entityOrList.map((entity) => this.update(entity, context)));
         }
@@ -152,21 +149,18 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
 
         await this._setClaims(entityOrList);
 
-        return {
-            updated: true,
-            entity: entityOrList,
-        };
+        return entityOrList;
     }
 
     public async set(
         predicate: Predicate<Auth<object>>,
         schema: Record<keyof Auth<object>, any>,
         context?: any,
-    ): Promise<{ updated: boolean; total: number }> {
+    ): Promise<{ total: number }> {
         const users = await this.find({ where: predicate });
 
         if (users.length === 0) {
-            return { updated: false, total: 0 };
+            return { total: 0 };
         }
 
         const updatedUsers = await Promise.all(
@@ -183,21 +177,18 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
                     claims: schema.claims ?? user.claims,
                 });
 
-                return this.update(entity).then(({ entity }) => entity);
+                return this.update(entity);
             }),
         );
 
-        return { updated: true, total: updatedUsers.length };
+        return { total: updatedUsers.length };
     }
 
-    public async save(entity: Auth, context?: any): Promise<{ saved: boolean; entity: Auth }>;
-    public async save(entities: Auth[], context?: any): Promise<{ saved: boolean; entity: Auth }[]>;
-    public async save(
-        entityOrList: Auth | Auth[],
-        context?: any,
-    ): Promise<{ saved: boolean; entity: Auth } | { saved: boolean; entity: Auth }[]> {
+    public async upsert(entity: Auth, context?: any): Promise<Auth>;
+    public async upsert(entities: Auth[], context?: any): Promise<Auth[]>;
+    public async upsert(entityOrList: Auth | Auth[], context?: any): Promise<Auth | Auth[]> {
         if (Array.isArray(entityOrList)) {
-            return await Promise.all(entityOrList.map((entity) => this.save(entity, context)));
+            return await Promise.all(entityOrList.map((entity) => this.upsert(entity, context)));
         }
 
         const auth = await this.findOne({
@@ -209,12 +200,7 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
         });
 
         if (auth === null) {
-            return await this.insert(entityOrList).then(({ entity }) => {
-                return {
-                    saved: true,
-                    entity: entity,
-                };
-            });
+            return await this.insert(entityOrList);
         }
 
         const update = new Auth({
@@ -229,12 +215,7 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
             claims: entityOrList.claims ?? auth.claims,
         });
 
-        return await this.update(update).then(({ entity }) => {
-            return {
-                saved: true,
-                entity: entity,
-            };
-        });
+        return await this.update(update);
     }
 
     public async delete(predicate: Predicate<Auth>): Promise<{ total: number }> {

@@ -30,12 +30,12 @@
         "typescript": "^5.1.6"
     },
     "dependencies": {
-        "@mosconautas/auth": "^0.0.1-alpha.4",
+        "@mosconautas/auth": "^0.0.1-alpha.6",
         "@mosconautas/coercion": "^0.0.1-alpha.2",
-        "@mosconautas/data": "^0.0.1-alpha.4",
-        "@mosconautas/database": "^0.0.1-alpha.13",
+        "@mosconautas/data": "^0.0.1-alpha.5",
+        "@mosconautas/database": "^0.0.1-alpha.16",
         "@mosconautas/either": "^0.0.1-alpha.2",
-        "@mosconautas/error": "^0.0.1-alpha.1",
+        "@mosconautas/error": "^0.0.1-alpha.2",
         "@mosconautas/push": "^0.0.1-alpha.0",
         "@mosconautas/storage": "^0.0.1-alpha.0",
         "@mosconautas/test": "^0.0.1-alpha.1",
