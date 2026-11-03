@@ -83,6 +83,7 @@ export class FirebaseStorage extends StorageBase implements IStorage {
         const response = await file.getSignedUrl({
             action: options.action,
             expires: Date.now() + (options.duration?.inMilliseconds ?? 15 * 60 * 1000), // 15 minutes
+            contentType: options.contentType,
         });
 
         return new URL(response[0]);

@@ -1,6 +1,6 @@
 {
     "name": "@mosconautas/firebase",
-    "version": "0.0.1-alpha.4",
+    "version": "0.0.1-alpha.12",
     "main": "src/index.ts",
     "types": "src/index.ts",
     "keywords": [],
@@ -38,7 +38,7 @@
         "@mosconautas/either": "^0.0.1-alpha.2",
         "@mosconautas/error": "^0.0.1-alpha.2",
         "@mosconautas/push": "^0.0.1-alpha.0",
-        "@mosconautas/storage": "^0.0.1-alpha.0",
+        "@mosconautas/storage": "^0.0.1-alpha.1",
         "@mosconautas/test": "^0.0.1-alpha.1",
         "@mosconautas/time": "^0.0.1-alpha.2",
         "@mosconautas/types": "^0.0.1-alpha.4",
