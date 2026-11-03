@@ -18,7 +18,12 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
             return [];
         }
 
-        const identifiers: UserIdentifier[] = filter.where.flatMap(([field, , value]) => {
+        const identifiers: UserIdentifier[] = filter.where.flatMap((where) => {
+            if (!("field" in where)) {
+                return [];
+            }
+
+            const { field, value } = where;
             const values = PrimitiveCoerce.instance.toArray(value);
 
             const identifiers = values.map((val) => {
@@ -51,11 +56,15 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
 
     public async findOne(filter: Filter<Auth> & { where: Predicate<Auth> }): Promise<Auth | null> {
         for (const where of filter.where) {
-            const field = where[0];
+            if (!("field" in where)) {
+                continue;
+            }
+
+            const { field, value } = where;
 
             if (field === "id") {
                 const userOrError = await either(() =>
-                    this._client.getUser(where[2].toString()).then((user) => this._toEntity(user)),
+                    this._client.getUser(value.toString()).then((user) => this._toEntity(user)),
                 );
                 if (userOrError.isRight()) {
                     return userOrError.value;
@@ -64,7 +73,7 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
 
             if (field === "email") {
                 const userOrError = await either(() =>
-                    this._client.getUserByEmail(where[2].toString()).then((user) => this._toEntity(user)),
+                    this._client.getUserByEmail(value.toString()).then((user) => this._toEntity(user)),
                 );
                 if (userOrError.isRight()) {
                     return userOrError.value;
@@ -73,7 +82,7 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
 
             if (field === "phoneNumber") {
                 const userOrError = await either(() =>
-                    this._client.getUserByPhoneNumber(where[2].toString()).then((user) => this._toEntity(user)),
+                    this._client.getUserByPhoneNumber(value.toString()).then((user) => this._toEntity(user)),
                 );
 
                 if (userOrError.isRight()) {
@@ -89,10 +98,10 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
     public async findById(ids: (string | number)[]): Promise<Auth[]>;
     public async findById(ids: unknown): Promise<Auth[] | Auth | null> {
         if (Array.isArray(ids)) {
-            return this.find({ where: [["id" as any, "in", ids]] });
+            return this.find({ where: [{ field: "id" as any, operator: "in", value: ids }] });
         }
 
-        return await this.findOne({ where: [["id" as any, "==", ids]] });
+        return await this.findOne({ where: [{ field: "id" as any, operator: "==", value: ids }] });
     }
 
     public async paginate(filter?: FilterPage<Auth> | undefined): Promise<Page<Auth>> {
@@ -193,9 +202,9 @@ export class FirebaseAuthRepository extends RepositoryBase<Auth, UserRecord> imp
 
         const auth = await this.findOne({
             where: [
-                ["id", "==", entityOrList.id.toString()],
-                ["email", "==", entityOrList.email],
-                ["phoneNumber", "==", entityOrList.phoneNumber],
+                { field: "id" as any, operator: "==", value: entityOrList.id.toString() },
+                { field: "email" as any, operator: "==", value: entityOrList.email },
+                { field: "phoneNumber" as any, operator: "==", value: entityOrList.phoneNumber },
             ],
         });
 

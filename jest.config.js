@@ -4,7 +4,8 @@ module.exports = {
 	resetMocks: true,
 	clearMocks: true,
 	transform: {
-		"^.+\\.ts?$": "@swc/jest",
+		"^.+\\.tsx?$": "@swc/jest",
+		"node_modules[\\\\/]@mosconautas[\\\\/].+\\.js$": "@swc/jest",
 	},
 	testPathIgnorePatterns: ["/node_modules/", "/dist/"],
 	transformIgnorePatterns: ['/node_modules/(?!@mosconautas)'],
