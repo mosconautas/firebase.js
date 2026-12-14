@@ -7,9 +7,13 @@
     "author": "DouglasSerena",
     "description": "This is a firebase plugin of mosconautas",
     "license": "GPL-3.0",
+    "publishConfig": {
+        "access": "public",
+        "registry": "https://registry.npmjs.org"
+    },
     "repository": {
         "type": "git",
-        "url": "git@github.com:mosconautas/firebase.js.git"
+        "url": "git+https://github.com/mosconautas/firebase.js.git"
     },
     "scripts": {
         "build": "tsc -p tsconfig.build.json",
@@ -43,5 +47,9 @@
         "@mosconautas/time": "^0.0.1-alpha.2",
         "@mosconautas/types": "^0.0.1-alpha.4",
         "firebase-admin": "^13.2.0"
+    },
+    "homepage": "https://github.com/mosconautas/firebase.js#readme",
+    "bugs": {
+        "url": "https://github.com/mosconautas/firebase.js/issues"
     }
 }
